@@ -1,0 +1,55 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model SolarData {
+  id          String   @id @default(cuid())
+  timestamp   DateTime @default(now())
+  
+  // Données de position
+  latitude    Float?
+  longitude   Float?
+  altitude    Float?   // angleY - inclinaison verticale
+  azimuth     Float?   // angleX - orientation horizontale
+  
+  // Données de performance
+  efficiency  Float?
+  temperature Float?
+  irradiance  Float?   // luminosité moyenne
+  powerOutput Float?   // puissance estimée
+  
+  // Données capteurs brutes
+  accel_x     Float?   // accéléromètre X
+  accel_y     Float?   // accéléromètre Y  
+  accel_z     Float?   // accéléromètre Z
+  humidity    Float?   // humidité DHT11
+  
+  // Capteurs LDR (pour le mode auto)
+  ldr_north   Int?     // Luminosité Nord
+  ldr_south   Int?     // Luminosité Sud
+  ldr_east    Int?     // Luminosité Est
+  ldr_west    Int?     // Luminosité Ouest
+
+  // Données Servo
+  servo_mode   Int?    // 0=Auto (suivi LDR), 1=Manuel
+  servo_roll   Int?    // Rotation horizontale (-90° à +90°)
+  servo_pitch  Int?    // Inclinaison verticale (-90° à +90°)
+  
+  @@map("solar_data")
+}
+
+model ServoCommand {
+  id        String   @id @default(cuid())
+  command   String
+  timestamp DateTime @default(now())
+  status    String   @default("SENT") // SENT, EXECUTED, ERROR
+  response  String?  // Réponse du ESP32
+  
+  @@map("servo_commands")
+}
